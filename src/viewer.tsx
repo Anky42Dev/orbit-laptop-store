@@ -18,6 +18,7 @@ type ViewerProps = {
 
 export function Viewer({ product, exploded, inspected, canvas, onSelect, onToggleAssembly, onInspect }: ViewerProps) {
   const renderer = useRef<LaptopRenderer | null>(null);
+  const assemblyButton = useRef<HTMLButtonElement>(null);
   const spread = useRef(0);
   const press = useRef<{ id: number; x: number; y: number } | null>(null);
   const [available, setAvailable] = useState(true);
@@ -26,7 +27,7 @@ export function Viewer({ product, exploded, inspected, canvas, onSelect, onToggl
   const loadState = load?.product === product ? load.state : undefined;
   const unavailable = !available || loadState === 'failed';
   const status = !available ? 'Предпросмотр. Для вращения модели нужен WebGL 2.'
-    : loadState === 'failed' ? '3D-файлы не загрузились. Выберите модель, чтобы повторить.'
+    : loadState === 'failed' ? '3D-файлы не загрузились.'
     : loadState === 'ready' ? '' : 'Загружаем 3D-модель…';
 
   useEffect(() => {
@@ -150,7 +151,7 @@ export function Viewer({ product, exploded, inspected, canvas, onSelect, onToggl
         style={{ '--viewer-glow': product.glow } as CSSProperties}>
         <div className="viewer-top">
           <span className="viewer-label"><Icon name="cube" /> 3D-МОДЕЛЬ</span>
-          <button className="disassemble" type="button" aria-expanded={exploded}
+          <button className="disassemble" ref={assemblyButton} type="button" aria-expanded={exploded}
             aria-controls="component-panel" onClick={onToggleAssembly}>
             <Icon name="layers" /> {exploded ? 'Собрать' : 'Разобрать'}
           </button>
@@ -163,7 +164,15 @@ export function Viewer({ product, exploded, inspected, canvas, onSelect, onToggl
           <div className="viewer-fallback">
             <img alt={exploded ? `Компоненты ${product.name}` : product.name} width="600" height="345"
               src={previewImage(`${product.id}${exploded ? '-exploded' : ''}.webp`)} />
-            <p role="status">{status}</p>
+            <div className="viewer-fallback-status">
+              <span role="status">{status}</span>
+              {available && loadState === 'failed' && (
+                <button type="button" onClick={() => {
+                  assemblyButton.current?.focus();
+                  setRetry(count => count + 1);
+                }}>Повторить</button>
+              )}
+            </div>
           </div>
         )}
         <div className="viewer-controls" aria-label="Управление моделью">

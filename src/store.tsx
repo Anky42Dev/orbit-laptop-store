@@ -132,7 +132,11 @@ function Store() {
 
   function preview(item: Product) {
     select(item);
-    canvas.current?.focus({ preventScroll: true });
+    const viewer = canvas.current;
+    viewer?.focus({ preventScroll: true });
+    if (!viewer || document.activeElement !== viewer) {
+      hero.current?.focus({ preventScroll: true });
+    }
     hero.current?.scrollIntoView({ block: 'start' });
   }
 
@@ -174,7 +178,7 @@ function Store() {
         </div>
       </header>
       <main className="shell">
-        <section className="hero" id="viewer" ref={hero} aria-labelledby="hero-title">
+        <section className="hero" id="viewer" ref={hero} tabIndex={-1} aria-labelledby="hero-title">
           <div className="hero-content">
             <p className="eyebrow"><Icon name="cube" /> ИНТЕРАКТИВНЫЙ 3D-ОБЗОР</p>
             <h1 id="hero-title">Ноутбук.<br /><em>Со всех<br className="desktop-break" /> сторон.</em></h1>

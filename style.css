@@ -81,7 +81,8 @@ h1 em { color: var(--accent); font-style: normal; }
 .viewer-unavailable .viewer-controls, .viewer-unavailable #viewer-help { display: none; }
 .viewer-fallback { position: absolute; inset: 58px 35px 66px; text-align: center; color: var(--muted); pointer-events: none; }
 .viewer-fallback img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.viewer-fallback p { position: absolute; inset: auto 0 0; margin: 0; font-size: .78rem; }
+.viewer-fallback-status { position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px 8px; font-size: .78rem; }
+.viewer-fallback-status button { pointer-events: auto; background: #232c19; color: var(--accent); border: 1px solid #61753c; border-radius: 5px; padding: 4px 8px; }
 .viewer-top, .viewer-bottom { position: absolute; left: 21px; right: 21px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
 .viewer-top { top: 16px; z-index: 2; }
 .viewer-label { display: flex; align-items: center; gap: 7px; color: var(--accent); background: #20271a; border: 1px solid #3c4b2b; padding: 7px 9px; border-radius: 5px; font: .77rem ui-monospace, monospace; letter-spacing: .045em; }
