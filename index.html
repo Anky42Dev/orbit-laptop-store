@@ -6,68 +6,10 @@
   <meta name="theme-color" content="#101110">
   <meta name="description" content="Каталог ноутбуков ORBIT с интерактивными 3D-моделями.">
   <title>ORBIT — ноутбуки в 3D</title>
-  <link rel="stylesheet" href="./style.css">
   <script id="local-preview">if (location.protocol === 'file:') location.replace('./dist/preview.html' + location.hash);</script>
-  <script type="module" src="./store.js"></script>
 </head>
 <body>
-  <header class="header">
-    <div class="shell header-inner">
-      <a class="brand" href="#" aria-label="ORBIT, главная"><span data-icon="orbit"></span>ORBIT<span class="brand-dot">.</span></a>
-      <nav aria-label="Навигация"><a href="#catalog">Каталог</a><a href="#viewer">3D-обзор</a></nav>
-      <button class="cart-button" data-cart-open aria-label="Корзина"><span data-icon="bag"></span><span class="cart-label">Корзина</span><span id="cart-count">0</span></button>
-    </div>
-  </header>
-  <main class="shell">
-    <section class="hero" id="viewer" aria-labelledby="hero-title">
-      <div class="hero-content">
-        <p class="eyebrow"><span data-icon="cube"></span> ИНТЕРАКТИВНЫЙ 3D-ОБЗОР</p>
-        <h1 id="hero-title">Ноутбук.<br><em>Со всех<br class="desktop-break"> сторон.</em></h1>
-        <p class="hero-description">Поверните ноутбук, разберите его на компоненты и сравните, что внутри трёх моделей ORBIT.</p>
-        <a class="primary" href="#catalog">Смотреть каталог <span data-icon="grid"></span></a>
-      </div>
-      <div class="workbench">
-       <div class="viewer">
-        <div class="viewer-top">
-          <span class="viewer-label"><span data-icon="cube"></span> 3D-МОДЕЛЬ</span>
-          <button id="disassemble" class="disassemble" type="button" aria-expanded="false" aria-controls="component-panel"><span data-icon="layers"></span><span id="disassemble-label">Разобрать</span></button>
-        </div>
-        <canvas id="laptop-view" tabindex="0" aria-label="Интерактивная 3D-модель ноутбука" aria-describedby="viewer-help"></canvas>
-        <div id="viewer-fallback" class="viewer-fallback">
-          <img id="viewer-preview" alt="Orbit Air 14" width="600" height="345" src="./assets/air.webp">
-          <p id="viewer-status" role="status"></p>
-        </div>
-        <div class="viewer-controls" aria-label="Управление моделью">
-          <button data-view="zoomIn" aria-label="Приблизить" title="Приблизить"><span data-icon="plus"></span></button>
-          <button data-view="zoomOut" aria-label="Отдалить" title="Отдалить"><span data-icon="minus"></span></button>
-          <button data-view="reset" aria-label="Сбросить вид" title="Сбросить вид"><span data-icon="rotate"></span></button>
-        </div>
-        <div class="viewer-bottom"><div><strong id="viewer-name">Orbit Air 14</strong><small id="viewer-spec">14″ OLED</small></div><p id="viewer-help"><span data-icon="hand"></span> <span id="viewer-hint">Перетащите для вращения</span></p></div>
-       </div>
-       <div id="model-choices" class="model-choices" role="group" aria-label="Модель ноутбука"></div>
-      </div>
-      <section id="component-panel" class="component-panel" aria-labelledby="component-title" hidden>
-        <div class="component-picker">
-          <h2 id="component-title">Компоненты</h2>
-          <div id="component-choices" class="component-choices" role="group" aria-label="Компонент ноутбука"></div>
-        </div>
-        <div id="component-details" class="component-details" aria-live="polite"></div>
-      </section>
-    </section>
-    <section id="catalog" class="catalog" aria-labelledby="catalog-title">
-      <div class="catalog-header">
-        <h2 id="catalog-title">Ноутбуки</h2>
-        <div class="filters" aria-label="Категории ноутбуков" id="filters"></div>
-      </div>
-      <div class="products" id="products"></div>
-    </section>
-  </main>
-  <footer class="footer"><div class="shell footer-inner"><a class="brand" href="#" aria-label="ORBIT, главная"><span data-icon="orbit"></span>ORBIT<span class="brand-dot">.</span></a><span>Демонстрационный магазин</span></div></footer>
-  <dialog id="cart-dialog" aria-labelledby="cart-title">
-    <div class="dialog-heading"><h2 id="cart-title">Корзина</h2><button data-cart-close class="icon-button" aria-label="Закрыть корзину"><span data-icon="close"></span></button></div>
-    <div id="cart-items"></div>
-    <div id="cart-summary" hidden><div class="total"><span>Итого</span><strong id="cart-total"></strong></div><p class="demo-note">В демоверсии оплата и доставка недоступны.</p></div>
-  </dialog>
-  <div class="toast" role="status" aria-live="polite"></div>
+  <div id="root"></div>
+  <script type="module" src="/src/store.tsx"></script>
 </body>
 </html>

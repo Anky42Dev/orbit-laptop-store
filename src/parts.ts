@@ -12,7 +12,7 @@ export type PartId = keyof typeof parts;
 export const partIds = Object.keys(parts) as PartId[];
 type Specs = Record<PartId, ReadonlyArray<readonly [string, string]>>;
 
-type Product = {
+export type Product = {
   id: string;
   name: string;
   category: 'Ультрабуки' | 'Для работы' | 'Игровые';

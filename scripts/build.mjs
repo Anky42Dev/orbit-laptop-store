@@ -1,66 +1,47 @@
-import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { stripTypeScriptTypes } from 'node:module';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { extname } from 'node:path';
 
-const imageTypes = new Map([['.png', 'image/png'], ['.webp', 'image/webp']]);
+const imageTypes = { '.png': 'image/png', '.webp': 'image/webp' };
 
-function inlineJSON(value) {
-  return JSON.stringify(value).replaceAll('<', '\\u003c');
-}
-
-function dataUrl(bytes, type) {
-  return `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;
-}
-
-async function collectPreviewFiles(directory, prefix = './assets') {
-  const files = await readdir(directory, {withFileTypes: true});
+async function collectAssets(directory, prefix = './') {
+  const files = await readdir(directory, { withFileTypes: true });
   const entries = await Promise.all(files.map(async file => {
-    const path = join(directory, file.name);
-    const key = `${prefix}/${file.name}`;
-    if (file.isDirectory()) return collectPreviewFiles(path, key);
-    const extension = file.name.slice(file.name.lastIndexOf('.'));
-    const type = imageTypes.get(extension);
-    if (type) return [[key, dataUrl(await readFile(path), type)]];
-    if (extension === '.obj' || extension === '.mtl') return [[key, await readFile(path, 'utf8')]];
+    const path = `${directory}/${file.name}`;
+    const key = prefix + file.name;
+    if (file.isDirectory()) return collectAssets(path, key + '/');
+    const extension = extname(file.name);
+    if (extension in imageTypes) {
+      const bytes = await readFile(path);
+      return [[key, `data:${imageTypes[extension]};base64,${bytes.toString('base64')}`]];
+    }
+    if (extension === '.obj' || extension === '.mtl') {
+      return [[key, await readFile(path, 'utf8')]];
+    }
     return [];
   }));
   return entries.flat();
 }
 
-export async function build() {
-  await mkdir('dist', { recursive: true });
-  const [html, styles, sourceFiles, previewFiles] = await Promise.all([
-    readFile('index.html', 'utf8'),
-    readFile('style.css', 'utf8'),
-    readdir('src'),
-    collectPreviewFiles('public'),
-  ]);
-  const modules = await Promise.all(sourceFiles.filter(file => file.endsWith('.ts')).map(async file => {
-    const source = await readFile(`src/${file}`, 'utf8');
-    return [file.replace(/\.ts$/, '.js'), stripTypeScriptTypes(source, {mode: 'strip'})];
-  }));
+// Retain the standalone preview opened by double-clicking index.html.
+const html = await readFile('dist/index.html', 'utf8');
+const scriptTag = /<script type="module"[^>]* src="\.\/([^"]+)"><\/script>/;
+const styleTag = /<link rel="stylesheet"[^>]* href="\.\/([^"]+)">/;
+const scriptPath = html.match(scriptTag)?.[1];
+const stylePath = html.match(styleTag)?.[1];
+if (!scriptPath || !stylePath) throw new Error('Expected the Vite entry bundle and stylesheet');
 
-  const imports = Object.fromEntries(modules.map(([file, code]) => {
-    const source = code.replace(/(\bfrom\s+['"])\.\/([\w-]+\.js)(['"])/g, '$1orbit/$2$3');
-    return [`orbit/${file}`, dataUrl(source, 'application/javascript')];
-  }));
-  const standalone = html
-    .replace('  <link rel="stylesheet" href="./style.css">', () => `  <style>\n${styles}</style>`)
-    .replace(/  <script id="local-preview">[^\n]+\n/, '')
-    .replace('  <script type="module" src="./store.js"></script>', () => [
-      `  <script>window.orbitPreviewFiles = ${inlineJSON(Object.fromEntries(previewFiles))};</script>`,
-      `  <script type="importmap">${inlineJSON({imports})}</script>`,
-      '  <script type="module">import "orbit/store.js";</script>',
-    ].join('\n'))
-    .replace('src="./assets/air.webp"', () => `src="${Object.fromEntries(previewFiles)['./assets/air.webp']}"`);
+const [script, style, assets] = await Promise.all([
+  readFile(`dist/${scriptPath}`, 'utf8'),
+  readFile(`dist/${stylePath}`, 'utf8'),
+  collectAssets('public'),
+]);
+const embeddedAssets = JSON.stringify(Object.fromEntries(assets)).replaceAll('<', '\\u003c');
+const preview = html
+  .replace(/<script id="local-preview">[^\n]*<\/script>/, '')
+  .replace(scriptTag, () => `<script>window.orbitPreviewFiles = ${embeddedAssets};</script>\n<script type="module">${script.replace(/<\/script/gi, '<\\/script')}</script>`)
+  .replace(styleTag, () => `<style>${style}</style>`);
 
-  await Promise.all([
-    writeFile('dist/index.html', html.replace('./dist/preview.html', './preview.html')),
-    writeFile('dist/preview.html', standalone),
-    writeFile('dist/style.css', styles),
-    cp('public', 'dist/assets', {recursive: true}),
-    ...modules.map(([file, code]) => writeFile(`dist/${file}`, code)),
-  ]);
-}
-
-await build();
+await Promise.all([
+  writeFile('dist/index.html', html.replace('./dist/preview.html', './preview.html')),
+  writeFile('dist/preview.html', preview),
+]);

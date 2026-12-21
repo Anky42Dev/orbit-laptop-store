@@ -24,7 +24,7 @@ svg { display: block; width: 20px; height: 20px; }
 .header { border-bottom: 1px solid #262823; }
 .header-inner, .footer-inner { display: flex; justify-content: space-between; align-items: center; min-height: 73px; }
 .brand { display: inline-flex; align-items: center; font-weight: 900; font-size: 24px; letter-spacing: -.055em; white-space: nowrap; }
-.brand [data-icon] { color: var(--accent); margin-right: 9px; }
+.brand-icon { color: var(--accent); margin-right: 9px; }
 .brand svg { width: 28px; height: 28px; }
 .brand-dot { color: var(--accent); }
 nav { display: flex; gap: 33px; color: #c8cbc2; font-size: .9rem; }
@@ -76,7 +76,7 @@ h1 em { color: var(--accent); font-style: normal; }
 }
 #laptop-view { position: absolute; width: 100%; height: 100%; inset: 0; display: block; cursor: grab; touch-action: none; }
 #laptop-view:focus-visible { outline-offset: -4px; border-radius: inherit; }
-#laptop-view.dragging { cursor: grabbing; }
+#laptop-view:active { cursor: grabbing; }
 .viewer-unavailable #laptop-view { visibility: hidden; }
 .viewer-unavailable .viewer-controls, .viewer-unavailable #viewer-help { display: none; }
 .viewer-fallback { position: absolute; inset: 58px 35px 66px; text-align: center; color: var(--muted); pointer-events: none; }
@@ -175,7 +175,7 @@ dialog::backdrop { background: #060705c4; backdrop-filter: blur(4px); }
 @media (max-width: 490px) {
   .header-inner { min-height: 62px; }
   .brand { font-size: 20px; }
-  .brand [data-icon] { margin-right: 5px; }
+  .brand-icon { margin-right: 5px; }
   .brand svg { width: 23px; height: 23px; }
   nav { gap: 13px; font-size: .84rem; }
   .cart-label { display: none; }
